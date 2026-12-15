@@ -1,0 +1,1240 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Mon suivi Mounjaro</title>
+<meta name="theme-color" content="#fff1f5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Mon suivi">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<style>
+/* Palette de couleurs douce rose, lavande et prune */
+:root {
+  --rose: #f7c9d4;
+  --rose2: #fbe9ee;
+  --prune: #6d3b52;
+  --encre: #3d2b33;
+  --blanc: #fffdfb;
+  --gris: #8a6b78;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Avenir Next', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: linear-gradient(180deg, #fff7f9, #fdeef2 55%, #f7f4ff);
+  color: var(--encre);
+  min-height: 100vh;
+}
+
+/* Barre supérieure fixe */
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(255, 253, 251, 0.95);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid #f3dfe6;
+  padding: 10px 8px calc(8px + env(safe-area-inset-top));
+}
+
+.brand {
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 1.25rem;
+  color: var(--prune);
+}
+
+.brand p {
+  margin: 2px 0 0;
+  font-size: 0.78rem;
+  color: var(--gris);
+}
+
+/* Navigation par 4 onglets */
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 4px;
+}
+
+.tabs button {
+  border: 1.5px solid #f0d8e0;
+  background: #fff;
+  color: var(--gris);
+  border-radius: 14px;
+  padding: 10px 4px;
+  font-weight: 600;
+  font-size: 0.76rem;
+  cursor: pointer;
+  white-space: normal;
+  line-height: 1.15;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+  text-align: center;
+}
+
+@media (max-width: 390px) {
+  .tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.tabs button.on {
+  background: var(--prune);
+  color: #fff;
+  border-color: var(--prune);
+}
+
+/* Conteneur principal */
+main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 14px 14px 56px;
+}
+
+.page {
+  display: none;
+  animation: fade 0.22s ease;
+}
+
+.page.active {
+  display: block;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Cartes arrondies */
+.card {
+  background: var(--blanc);
+  border-radius: 22px;
+  padding: 16px 18px;
+  box-shadow: 0 10px 26px rgba(109, 59, 82, 0.10);
+  border: 1px solid #f3dfe6;
+  margin-bottom: 14px;
+}
+
+.card h2 {
+  margin: 0 0 10px;
+  font-size: 1.05rem;
+  color: var(--prune);
+}
+
+/* Champs de saisie natifs sans superposition ni blocage mobile */
+label {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--gris);
+  margin: 9px 0 5px;
+}
+
+input, select {
+  font: inherit;
+  font-size: 16px; /* Évite le zoom automatique sur mobile lors du focus */
+  width: 100%;
+  padding: 11px 12px;
+  border: 1.5px solid #ecd6de;
+  border-radius: 14px;
+  background-color: #fffdfb;
+  color: var(--encre);
+  min-height: 46px;
+}
+
+input:focus, select:focus {
+  outline: 2px solid var(--rose);
+  border-color: var(--rose);
+}
+
+/* Boutons d'action */
+button {
+  border: 0;
+  border-radius: 999px;
+  padding: 12px 18px;
+  background: var(--prune);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s;
+  display: inline-block;
+  font-size: 0.92rem;
+}
+
+button:active {
+  opacity: 0.85;
+}
+
+button.ghost {
+  background: #fff;
+  color: var(--prune);
+  border: 1.5px solid #e9c8d3;
+}
+
+button.danger {
+  background: #fff;
+  color: #a33a58;
+  border: 1.5px solid #e9c8d3;
+}
+
+button.chip-btn {
+  background: var(--rose2);
+  color: var(--prune);
+  border: 1px solid #ecd6de;
+  padding: 6px 11px;
+  font-size: 0.76rem;
+  border-radius: 999px;
+  margin-top: 6px;
+}
+
+button.del-btn {
+  background: #fff;
+  color: #a33a58;
+  border: 1.5px solid #f0d8e0;
+  padding: 6px 11px;
+  font-size: 0.78rem;
+  border-radius: 999px;
+}
+
+.actions {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+
+.row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.row > div {
+  flex: 1;
+  min-width: 140px;
+}
+
+/* Carte de bienvenue */
+.quote {
+  background: linear-gradient(135deg, #fff0f4, #f5efff);
+  border: 1px solid #f3dfe6;
+  border-radius: 22px;
+  padding: 20px;
+  text-align: center;
+  margin-bottom: 14px;
+}
+
+.quote .emoji {
+  font-size: 2rem;
+}
+
+.quote h2 {
+  color: var(--prune);
+  margin: 8px 0 6px;
+  font-size: 1.15rem;
+}
+
+.quote p {
+  margin: 0;
+  color: var(--gris);
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+
+/* Cartes statistiques d'accueil */
+.hero {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.stat {
+  background: var(--rose2);
+  border-radius: 18px;
+  padding: 13px;
+}
+
+.stat .l {
+  font-size: 0.76rem;
+  color: var(--gris);
+}
+
+.stat .v {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--prune);
+  margin-top: 3px;
+}
+
+.stat .sub {
+  font-size: 0.78rem;
+  color: var(--gris);
+  margin-top: 4px;
+}
+
+/* Tableaux responsives */
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+th, td {
+  padding: 9px 6px;
+  text-align: left;
+  border-bottom: 1px solid #f2e2e8;
+  vertical-align: middle;
+}
+
+th {
+  color: var(--gris);
+  font-weight: 600;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+/* Graphique Canvas */
+.chart-box {
+  width: 100%;
+  position: relative;
+}
+
+canvas {
+  width: 100%;
+  height: 250px;
+  display: block;
+}
+
+.note {
+  font-size: 0.8rem;
+  color: var(--gris);
+  margin-top: 8px;
+  line-height: 1.45;
+}
+
+.empty {
+  color: #a58490;
+  font-style: italic;
+  padding: 8px 0;
+}
+
+.chip {
+  display: inline-block;
+  background: #eef7f2;
+  color: #3c6a55;
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-weight: 600;
+  font-size: 0.76rem;
+}
+
+/* Notification Toast (pointer-events uniquement sur ce badge flottant) */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  background: var(--prune);
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: 999px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+  z-index: 40;
+  font-size: 0.86rem;
+  box-shadow: 0 6px 18px rgba(109, 59, 82, 0.25);
+}
+
+.toast.show {
+  opacity: 1;
+}
+
+/* Boîte de dialogue modale personnalisée (remplace alert/confirm) */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(61, 43, 51, 0.45);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 50;
+}
+
+.modal-backdrop.open {
+  display: flex;
+}
+
+.modal-box {
+  background: var(--blanc);
+  border-radius: 22px;
+  padding: 20px;
+  max-width: 400px;
+  width: 100%;
+  border: 1px solid #f3dfe6;
+  box-shadow: 0 16px 36px rgba(109, 59, 82, 0.2);
+}
+
+.modal-box h3 {
+  margin: 0 0 8px;
+  color: var(--prune);
+  font-size: 1.05rem;
+}
+
+.modal-box p {
+  margin: 0 0 16px;
+  font-size: 0.88rem;
+  color: var(--encre);
+  line-height: 1.45;
+  white-space: pre-line;
+}
+</style>
+</head>
+<body>
+
+<!-- Barre supérieure et navigation -->
+<div class="top">
+  <div class="brand">
+    <h1>Mon suivi Mounjaro</h1>
+    <p>Ton espace doux, simple et privé ✨</p>
+  </div>
+  <div class="tabs">
+    <button type="button" class="on" data-go="accueil">🏠 Accueil</button>
+    <button type="button" data-go="injection">💉 Injection</button>
+    <button type="button" data-go="suivi">📈 Suivi</button>
+    <button type="button" data-go="reglages">⚙️ Réglages</button>
+  </div>
+</div>
+
+<main>
+
+  <!-- ONGLET 1 : ACCUEIL -->
+  <section id="accueil" class="page active">
+    <div class="quote">
+      <div class="emoji">🌸</div>
+      <h2 id="hello">Bonjour 💕</h2>
+      <p id="dailyMessage">Chaque petite étape compte. Aujourd’hui, tu prends soin de toi, à ton rythme.</p>
+    </div>
+
+    <div class="card">
+      <h2>Mon petit résumé</h2>
+      <div class="hero" id="stats"></div>
+      <div class="note" id="homeNote"></div>
+    </div>
+
+    <div class="card">
+      <h2>Petit rituel du jour</h2>
+      <div id="ritual" class="note"></div>
+    </div>
+  </section>
+
+  <!-- ONGLET 2 : INJECTION -->
+  <section id="injection" class="page">
+    <div class="card">
+      <h2>Nouvelle injection</h2>
+
+      <div class="row">
+        <div>
+          <label for="injDate">Date</label>
+          <input type="date" id="injDate">
+          <button type="button" class="chip-btn" id="btnToday">Aujourd’hui</button>
+        </div>
+        <div>
+          <label for="injDose">Dose injectée</label>
+          <select id="injDose">
+            <option value="2,5 mg">2,5 mg</option>
+            <option value="5 mg">5 mg</option>
+            <option value="7,5 mg">7,5 mg</option>
+            <option value="10 mg">10 mg</option>
+            <option value="12,5 mg">12,5 mg</option>
+            <option value="15 mg">15 mg</option>
+            <option value="Autre / préciser">Autre / préciser</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row" id="customDoseRow" style="display:none">
+        <div>
+          <label for="customDose">Dose précise (mg)</label>
+          <input type="text" inputmode="decimal" id="customDose" placeholder="ex. 3,75">
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="injWeight">Poids du jour (kg)</label>
+          <input type="text" inputmode="decimal" id="injWeight" placeholder="ex. 78,4">
+        </div>
+        <div>
+          <label for="nextInj">Prochaine injection</label>
+          <input type="date" id="nextInj">
+          <button type="button" class="chip-btn" id="btnPlus7">+7 jours</button>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" id="addInj">Enregistrer l’injection</button>
+      </div>
+
+      <div class="note">
+        Mounjaro est généralement injecté une fois par semaine. L’escalade habituelle est 2,5 → 5 → 7,5 → 10 → 12,5 → 15 mg toutes les 4 semaines, selon ton médecin.
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Dernières injections</h2>
+      <div class="table-wrap" id="recent"></div>
+    </div>
+  </section>
+
+  <!-- ONGLET 3 : SUIVI -->
+  <section id="suivi" class="page">
+    <div class="card">
+      <h2>Ma courbe de poids</h2>
+      <div class="chart-box">
+        <canvas id="chart"></canvas>
+      </div>
+      <div class="note">Chaque point correspond à une injection et au poids saisi ce jour-là.</div>
+    </div>
+
+    <div class="card">
+      <h2>Historique complet</h2>
+      <div class="table-wrap" id="history"></div>
+      <div class="actions">
+        <button type="button" class="ghost" id="exportBtn">Exporter</button>
+        <button type="button" class="danger" id="clearBtn">Effacer tout</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ONGLET 4 : RÉGLAGES -->
+  <section id="reglages" class="page">
+    <div class="card">
+      <h2>Mes données</h2>
+      <div class="note">
+        Tes informations restent enregistrées uniquement dans ce navigateur, de façon 100 % privée. Utilise « Exporter mes données » pour créer une sauvegarde sur ton téléphone.
+      </div>
+      <div class="actions">
+        <button type="button" class="ghost" id="exportBtn2">Exporter mes données</button>
+        <button type="button" class="ghost" id="importBtn">Importer une sauvegarde</button>
+        <button type="button" class="danger" id="clearBtn2">Effacer toutes mes données</button>
+      </div>
+      <input type="file" id="importFile" accept=".json,application/json" style="display:none">
+    </div>
+  </section>
+
+</main>
+
+<!-- Notification Toast -->
+<div class="toast" id="toast">Enregistré ✨</div>
+
+<!-- Modale personnalisée (remplace alert et confirm) -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal-box">
+    <h3 id="modalTitle">Information</h3>
+    <p id="modalMessage"></p>
+    <div class="actions" id="modalActions"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  // Clé de stockage local dédiée à Mounjaro
+  const KEY = 'mounjaro-suivi-v1';
+
+  // Chargement sécurisé des données depuis localStorage
+  let data = { injections: [] };
+  try {
+    const saved = localStorage.getItem(KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed && Array.isArray(parsed.injections)) {
+        data.injections = parsed.injections.filter(
+          item => item && typeof item.date === 'string' && typeof item.dose === 'string'
+        );
+      }
+    }
+  } catch (err) {
+    console.error('Erreur lecture localStorage :', err);
+    data = { injections: [] };
+  }
+
+  const $ = id => document.getElementById(id);
+
+  // Formatage date locale au format YYYY-MM-DD (sans décalage horaire UTC)
+  function getTodayISO() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  // Ajout de N jours à une date YYYY-MM-DD
+  function addDaysISO(isoStr, days) {
+    if (!isoStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) return '';
+    const [y, m, d] = isoStr.split('-').map(Number);
+    const dt = new Date(y, m - 1, d);
+    dt.setDate(dt.getDate() + days);
+    const yy = dt.getFullYear();
+    const mm = String(dt.getMonth() + 1).padStart(2, '0');
+    const dd = String(dt.getDate()).padStart(2, '0');
+    return `${yy}-${mm}-${dd}`;
+  }
+
+  // Formatage lisible en français d'une date YYYY-MM-DD
+  function fmtDate(isoStr) {
+    if (!isoStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) return '—';
+    const [y, m, d] = isoStr.split('-').map(Number);
+    const dt = new Date(y, m - 1, d);
+    return dt.toLocaleDateString('fr-FR', {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric'
+    });
+  }
+
+  // Conversion d'une saisie décimale avec virgule ou point (ex. "78,4" -> 78.4)
+  function parseDecimalInput(raw) {
+    if (raw === null || raw === undefined) return null;
+    const cleaned = String(raw).trim().replace(/\s+/g, '').replace(',', '.');
+    if (!cleaned) return null;
+    const num = Number(cleaned);
+    return Number.isFinite(num) ? num : NaN;
+  }
+
+  // Formatage d'un nombre avec virgule française (ex. 78.4 -> "78,4")
+  function fmtNumber(num) {
+    return Number(num).toFixed(1).replace('.', ',');
+  }
+
+  // Calcul des jours restants jusqu'à une date cible
+  function daysUntil(isoStr) {
+    if (!isoStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) return null;
+    const [y, m, d] = isoStr.split('-').map(Number);
+    const target = new Date(y, m - 1, d);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return Math.round((target - today) / 86400000);
+  }
+
+  // Notification toast temporaire
+  let toastTimeout = null;
+  function showToast(text) {
+    const el = $('toast');
+    if (!el) return;
+    el.textContent = text;
+    el.classList.add('show');
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => el.classList.remove('show'), 2000);
+  }
+
+  // Modale personnalisée (remplace alert et confirm)
+  function showModal({ title, message, confirmText, onConfirm }) {
+    const backdrop = $('modalBackdrop');
+    const titleEl = $('modalTitle');
+    const msgEl = $('modalMessage');
+    const actionsEl = $('modalActions');
+    if (!backdrop || !titleEl || !msgEl || !actionsEl) return;
+
+    titleEl.textContent = title || 'Information';
+    msgEl.textContent = message || '';
+    actionsEl.innerHTML = '';
+
+    const cancelBtn = document.createElement('button');
+    cancelBtn.type = 'button';
+    cancelBtn.className = confirmText ? 'ghost' : '';
+    cancelBtn.textContent = confirmText ? 'Annuler' : 'Compris';
+    cancelBtn.addEventListener('click', () => backdrop.classList.remove('open'));
+    actionsEl.appendChild(cancelBtn);
+
+    if (confirmText && typeof onConfirm === 'function') {
+      const okBtn = document.createElement('button');
+      okBtn.type = 'button';
+      okBtn.textContent = confirmText;
+      okBtn.addEventListener('click', () => {
+        backdrop.classList.remove('open');
+        onConfirm();
+      });
+      actionsEl.appendChild(okBtn);
+    }
+
+    backdrop.classList.add('open');
+  }
+
+  $('modalBackdrop').addEventListener('click', e => {
+    if (e.target === $('modalBackdrop')) {
+      $('modalBackdrop').classList.remove('open');
+    }
+  });
+
+  // Sauvegarde dans localStorage et mise à jour de l'interface
+  function save(notify = true) {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(data));
+      render();
+      if (notify) showToast('Enregistré ✨');
+    } catch (err) {
+      console.error('Erreur sauvegarde localStorage :', err);
+      showModal({
+        title: 'Erreur de sauvegarde',
+        message: 'Impossible d’enregistrer tes données dans ce navigateur.'
+      });
+    }
+  }
+
+  // Pré-remplissage propre du formulaire d'injection
+  function initInjectionForm() {
+    const today = getTodayISO();
+    $('injDate').value = today;
+    $('nextInj').value = addDaysISO(today, 7);
+    $('injWeight').value = '';
+    $('customDose').value = '';
+    $('customDoseRow').style.display = 'none';
+
+    const lastDose = data.injections.length
+      ? data.injections[data.injections.length - 1].dose
+      : '2,5 mg';
+    const validDoses = ['2,5 mg', '5 mg', '7,5 mg', '10 mg', '12,5 mg', '15 mg'];
+    $('injDose').value = validDoses.includes(lastDose) ? lastDose : '2,5 mg';
+  }
+
+  // Navigation entre les 4 onglets
+  function switchTab(tabId) {
+    const target = $(tabId);
+    if (!target) return;
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    target.classList.add('active');
+    document.querySelectorAll('.tabs button').forEach(btn => {
+      btn.classList.toggle('on', btn.dataset.go === tabId);
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (tabId === 'suivi') {
+      requestAnimationFrame(() => drawChart());
+    }
+  }
+
+  document.querySelectorAll('.tabs button').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.go));
+  });
+
+  // Boutons rapides "Aujourd'hui" et "+7 jours"
+  $('btnToday').addEventListener('click', () => {
+    const today = getTodayISO();
+    $('injDate').value = today;
+    $('nextInj').value = addDaysISO(today, 7);
+  });
+
+  $('btnPlus7').addEventListener('click', () => {
+    const base = $('injDate').value || getTodayISO();
+    $('nextInj').value = addDaysISO(base, 7);
+  });
+
+  // Mise à jour automatique de la prochaine injection à +7 jours lors du choix de la date
+  $('injDate').addEventListener('change', () => {
+    const val = $('injDate').value;
+    if (val) {
+      $('nextInj').value = addDaysISO(val, 7);
+    }
+  });
+
+  // Affichage du champ dose personnalisée si "Autre / préciser" est sélectionné
+  $('injDose').addEventListener('change', () => {
+    const isCustom = $('injDose').value === 'Autre / préciser';
+    $('customDoseRow').style.display = isCustom ? 'flex' : 'none';
+    if (isCustom) {
+      $('customDose').focus();
+    }
+  });
+
+  // Validation et enregistrement d'une nouvelle injection
+  $('addInj').addEventListener('click', () => {
+    const dateVal = $('injDate').value;
+    const doseSel = $('injDose').value;
+    const customRaw = $('customDose').value;
+    const weightRaw = $('injWeight').value;
+    const nextVal = $('nextInj').value;
+
+    if (!dateVal) {
+      showModal({
+        title: 'Date manquante',
+        message: 'Choisis la date de ton injection avant d’enregistrer.'
+      });
+      return;
+    }
+
+    let finalDose = doseSel;
+    if (doseSel === 'Autre / préciser') {
+      const customNum = parseDecimalInput(customRaw);
+      if (customNum === null || isNaN(customNum) || customNum <= 0) {
+        showModal({
+          title: 'Dose invalide',
+          message: 'Indique une dose précise valide en mg (ex. 3,75).'
+        });
+        return;
+      }
+      finalDose = String(customNum).replace('.', ',') + ' mg';
+    }
+
+    const weightNum = parseDecimalInput(weightRaw);
+    if (weightRaw.trim() !== '' && (isNaN(weightNum) || weightNum <= 0 || weightNum > 450)) {
+      showModal({
+        title: 'Poids invalide',
+        message: 'Saisis un poids valide en kilogrammes (ex. 78,4) ou laisse le champ vide.'
+      });
+      return;
+    }
+
+    data.injections.push({
+      date: dateVal,
+      dose: finalDose,
+      weight: weightNum,
+      next: nextVal || ''
+    });
+
+    data.injections.sort((a, b) => a.date.localeCompare(b.date));
+    save(true);
+    initInjectionForm();
+  });
+
+  // Suppression d'une injection individuelle
+  function removeInjection(index) {
+    if (index < 0 || index >= data.injections.length) return;
+    showModal({
+      title: 'Supprimer cette injection ?',
+      message: 'Cette ligne sera retirée de ton historique.',
+      confirmText: 'Supprimer',
+      onConfirm: () => {
+        data.injections.splice(index, 1);
+        save(false);
+        showToast('Injection supprimée');
+      }
+    });
+  }
+
+  // Exportation des données en JSON
+  function exportData() {
+    try {
+      const jsonStr = JSON.stringify(data, null, 2);
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'mon-suivi-mounjaro.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2500);
+      showToast('Sauvegarde exportée ✨');
+    } catch (err) {
+      showModal({
+        title: 'Erreur d’exportation',
+        message: 'Impossible de créer le fichier de sauvegarde sur cet appareil.'
+      });
+    }
+  }
+
+  $('exportBtn').addEventListener('click', exportData);
+  $('exportBtn2').addEventListener('click', exportData);
+
+  // Importation d'une sauvegarde JSON
+  $('importBtn').addEventListener('click', () => {
+    $('importFile').value = '';
+    $('importFile').click();
+  });
+
+  $('importFile').addEventListener('change', e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const parsed = JSON.parse(ev.target.result);
+        if (!parsed || !Array.isArray(parsed.injections)) {
+          throw new Error('Structure JSON non reconnue');
+        }
+        const cleanedList = parsed.injections
+          .filter(item => item && typeof item.date === 'string' && typeof item.dose === 'string')
+          .map(item => ({
+            date: item.date,
+            dose: item.dose,
+            weight: item.weight != null && !isNaN(Number(item.weight)) ? Number(item.weight) : null,
+            next: typeof item.next === 'string' ? item.next : ''
+          }))
+          .sort((a, b) => a.date.localeCompare(b.date));
+
+        showModal({
+          title: 'Importer cette sauvegarde ?',
+          message: `Ce fichier contient ${cleanedList.length} injection(s). Tes données actuelles seront remplacées par celles de cette sauvegarde.`,
+          confirmText: 'Importer',
+          onConfirm: () => {
+            data.injections = cleanedList;
+            save(false);
+            initInjectionForm();
+            showToast('Sauvegarde importée ✨');
+          }
+        });
+      } catch (err) {
+        showModal({
+          title: 'Fichier invalide',
+          message: 'Le fichier sélectionné n’est pas une sauvegarde valide de Mon suivi Mounjaro.'
+        });
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  // Suppression de toutes les données
+  function clearAllData() {
+    showModal({
+      title: 'Effacer toutes mes données ?',
+      message:
+        'Veux-tu effacer définitivement toutes les injections et les mesures de poids enregistrées sur cet appareil ?\n\nCette action est irréversible.',
+      confirmText: 'Tout effacer',
+      onConfirm: () => {
+        try {
+          localStorage.removeItem(KEY);
+        } catch (err) {
+          console.error(err);
+        }
+        data = { injections: [] };
+        render();
+        initInjectionForm();
+        showToast('Données effacées');
+      }
+    });
+  }
+
+  $('clearBtn').addEventListener('click', clearAllData);
+  $('clearBtn2').addEventListener('click', clearAllData);
+
+  // Mise à jour complète de l'affichage
+  function render() {
+    // Salutation selon l'heure
+    const hour = new Date().getHours();
+    const greeting = hour < 12 ? 'Bonjour' : hour < 18 ? 'Bon après-midi' : 'Bonsoir';
+    $('hello').textContent = greeting + ' 💕';
+
+    // Message bienveillant du jour
+    const messages = [
+      'Chaque petite étape compte. Aujourd’hui, tu prends soin de toi, à ton rythme.',
+      'Tu n’as pas besoin d’être parfaite : tu as juste besoin d’avancer, doucement.',
+      'Ton corps te porte chaque jour. Merci-lui, avec bienveillance.',
+      'Une injection, une pesée : ce sont des repères, pas des jugements.',
+      'Tu fais déjà beaucoup. Respire, avance, et sois douce avec toi.'
+    ];
+    $('dailyMessage').textContent = messages[new Date().getDate() % messages.length];
+
+    // Résumé des statistiques
+    const last = data.injections.length ? data.injections[data.injections.length - 1] : null;
+    const nextInj =
+      (last && last.next) ||
+      data.injections
+        .map(x => x.next)
+        .filter(Boolean)
+        .sort()
+        .pop() ||
+      '';
+    const daysLeft = daysUntil(nextInj);
+
+    const weighed = data.injections.filter(x => x.weight != null && !isNaN(x.weight));
+    const firstW = weighed.length ? weighed[0] : null;
+    const lastW = weighed.length ? weighed[weighed.length - 1] : null;
+    const diff = firstW && lastW && weighed.length > 1 ? lastW.weight - firstW.weight : null;
+
+    let nextText = '';
+    if (daysLeft !== null) {
+      if (daysLeft === 0) nextText = 'C’est aujourd’hui !';
+      else if (daysLeft > 0) nextText = `Dans ${daysLeft} jour${daysLeft > 1 ? 's' : ''}`;
+      else nextText = 'À reprogrammer';
+    }
+
+    let diffText = '';
+    if (diff !== null) {
+      diffText =
+        diff <= 0
+          ? `−${fmtNumber(Math.abs(diff))} kg depuis le début`
+          : `+${fmtNumber(diff)} kg depuis le début`;
+    }
+
+    $('stats').innerHTML = `
+      <div class="stat">
+        <div class="l">Dernière injection</div>
+        <div class="v">${last ? fmtDate(last.date) : '—'}</div>
+        <div class="sub">${last ? `<span class="chip">${last.dose}</span>` : ''}</div>
+      </div>
+      <div class="stat">
+        <div class="l">Prochaine injection</div>
+        <div class="v">${nextInj ? fmtDate(nextInj) : '—'}</div>
+        <div class="sub">${nextText}</div>
+      </div>
+      <div class="stat">
+        <div class="l">Dernier poids</div>
+        <div class="v">${lastW ? fmtNumber(lastW.weight) + ' kg' : '—'}</div>
+        <div class="sub">${diffText}</div>
+      </div>
+    `;
+
+    $('homeNote').innerHTML = last
+      ? `Dernière dose : <span class="chip">${last.dose}</span>.`
+      : 'Commence par ajouter ta première injection dans l’onglet Injection.';
+
+    // Rituel du jour
+    const rituals = [
+      'Bois un grand verre d’eau et prends trois respirations lentes.',
+      'Note une chose dont tu es fière aujourd’hui, même toute petite.',
+      'Prépare ton injection ou vérifie simplement la date de la prochaine.',
+      'Marche quelques minutes, sans objectif de performance.',
+      'Écris une phrase douce à ta future toi.',
+      'Choisis un repas simple qui te fait du bien.',
+      'Accorde-toi quelques minutes de calme rien que pour toi.'
+    ];
+    $('ritual').textContent = rituals[new Date().getDate() % rituals.length];
+
+    // Tableau des 3 dernières injections
+    const recentItems = data.injections.slice(-3).reverse();
+    if (recentItems.length) {
+      const rows = recentItems
+        .map((item, idx) => {
+          const realIndex = data.injections.length - 1 - idx;
+          return `<tr>
+            <td>${fmtDate(item.date)}</td>
+            <td><span class="chip">${item.dose}</span></td>
+            <td>${item.weight != null ? fmtNumber(item.weight) + ' kg' : '—'}</td>
+            <td style="text-align:right">
+              <button type="button" class="del-btn" data-del="${realIndex}" aria-label="Supprimer">✕</button>
+            </td>
+          </tr>`;
+        })
+        .join('');
+      $('recent').innerHTML = `<table><tr><th>Date</th><th>Dose</th><th>Poids</th><th></th></tr>${rows}</table>`;
+    } else {
+      $('recent').innerHTML = '<div class="empty">Aucune injection enregistrée.</div>';
+    }
+
+    // Tableau de l'historique complet
+    const allItems = data.injections.slice().reverse();
+    if (allItems.length) {
+      const rows = allItems
+        .map((item, idx) => {
+          const realIndex = data.injections.length - 1 - idx;
+          return `<tr>
+            <td>${fmtDate(item.date)}</td>
+            <td><span class="chip">${item.dose}</span></td>
+            <td>${item.weight != null ? fmtNumber(item.weight) + ' kg' : '—'}</td>
+            <td>${item.next ? fmtDate(item.next) : '—'}</td>
+            <td style="text-align:right">
+              <button type="button" class="del-btn" data-del="${realIndex}" aria-label="Supprimer">✕</button>
+            </td>
+          </tr>`;
+        })
+        .join('');
+      $('history').innerHTML = `<table><tr><th>Date</th><th>Dose</th><th>Poids</th><th>Suivante</th><th></th></tr>${rows}</table>`;
+    } else {
+      $('history').innerHTML = '<div class="empty">Ajoute ta première injection.</div>';
+    }
+
+    // Liaison des boutons de suppression individuels
+    document.querySelectorAll('[data-del]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        removeInjection(Number(btn.dataset.del));
+      });
+    });
+
+    if ($('suivi').classList.contains('active')) {
+      drawChart();
+    }
+  }
+
+  // Dessin fluide et net de la courbe de poids sur le Canvas
+  function drawChart() {
+    const canvas = $('chart');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const containerWidth = canvas.clientWidth || canvas.parentElement.clientWidth || 600;
+    const W = (canvas.width = Math.max(600, containerWidth * 2));
+    const H = (canvas.height = 500);
+
+    ctx.clearRect(0, 0, W, H);
+
+    const pts = data.injections
+      .filter(x => x.weight != null && !isNaN(x.weight))
+      .map(x => {
+        const [y, m, d] = x.date.split('-').map(Number);
+        return {
+          ts: new Date(y, m - 1, d).getTime(),
+          w: Number(x.weight)
+        };
+      })
+      .sort((a, b) => a.ts - b.ts);
+
+    if (!pts.length) {
+      ctx.fillStyle = '#a58490';
+      ctx.font = '24px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Ajoute une injection avec ton poids pour voir ta courbe ✨', W / 2, H / 2);
+      ctx.textAlign = 'left';
+      return;
+    }
+
+    const xs = pts.map(p => p.ts);
+    const ys = pts.map(p => p.w);
+    const minX = xs[0];
+    const maxX = xs[xs.length - 1];
+    const minY = Math.min(...ys) - 1;
+    const maxY = Math.max(...ys) + 1;
+    const padLeft = 105;
+    const padRight = 55;
+    const padTop = 55;
+    const padBottom = 65;
+
+    const getX = t =>
+      pts.length === 1 || maxX === minX
+        ? (padLeft + (W - padRight)) / 2
+        : padLeft + ((W - padLeft - padRight) * (t - minX)) / (maxX - minX);
+
+    const getY = v =>
+      H - padBottom - ((H - padTop - padBottom) * (v - minY)) / Math.max(0.1, maxY - minY);
+
+    // Grille horizontale et valeurs de poids
+    ctx.strokeStyle = '#f0d3dc';
+    ctx.lineWidth = 2;
+    ctx.font = '20px sans-serif';
+    for (let i = 0; i < 5; i++) {
+      const y = padTop + ((H - padTop - padBottom) * i) / 4;
+      const val = maxY - ((maxY - minY) * i) / 4;
+      ctx.beginPath();
+      ctx.moveTo(padLeft, y);
+      ctx.lineTo(W - padRight, y);
+      ctx.stroke();
+
+      ctx.fillStyle = '#a58490';
+      ctx.fillText(fmtNumber(val) + ' kg', 10, y + 7);
+    }
+
+    // Repères verticaux et dates
+    const spanDays = (maxX - minX) / 86400000;
+    const dateLabels = [];
+    if (pts.length === 1 || spanDays === 0) {
+      dateLabels.push(new Date(minX));
+    } else {
+      const stepDays =
+        spanDays > 365
+          ? Math.ceil(spanDays / 365 / 5) * 30
+          : spanDays > 90
+          ? Math.ceil(spanDays / 30 / 5) * 7
+          : Math.max(1, Math.ceil(spanDays / 5));
+      for (let t = minX; t <= maxX; t += stepDays * 86400000) {
+        dateLabels.push(new Date(t));
+      }
+    }
+
+    ctx.fillStyle = '#8a6b78';
+    ctx.font = '20px sans-serif';
+    ctx.textAlign = 'center';
+    dateLabels.forEach(d => {
+      const x = getX(d.getTime());
+      ctx.beginPath();
+      ctx.moveTo(x, padTop);
+      ctx.lineTo(x, H - padBottom);
+      ctx.strokeStyle = '#f7e3ea';
+      ctx.stroke();
+
+      const labelText =
+        spanDays > 365
+          ? d.toLocaleDateString('fr-FR', { month: 'short', year: '2-digit' })
+          : d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+      ctx.fillText(labelText, x, H - 22);
+    });
+    ctx.textAlign = 'left';
+
+    // Ligne reliant les points
+    if (pts.length > 1) {
+      ctx.beginPath();
+      pts.forEach((p, idx) => {
+        const x = getX(p.ts);
+        const y = getY(p.w);
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = '#a34d6d';
+      ctx.lineWidth = 7;
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      ctx.stroke();
+    }
+
+    // Points et valeurs en kg
+    pts.forEach(p => {
+      const x = getX(p.ts);
+      const y = getY(p.w);
+
+      ctx.beginPath();
+      ctx.arc(x, y, 10, 0, Math.PI * 2);
+      ctx.fillStyle = '#fff';
+      ctx.fill();
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = '#a34d6d';
+      ctx.stroke();
+
+      ctx.fillStyle = '#6d3b52';
+      ctx.font = 'bold 22px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(fmtNumber(p.w) + ' kg', x, y - 20);
+      ctx.textAlign = 'left';
+    });
+  }
+
+  window.addEventListener('resize', () => {
+    if ($('suivi').classList.contains('active')) {
+      drawChart();
+    }
+  });
+
+  // Initialisation au démarrage
+  initInjectionForm();
+  render();
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
+}
+</script>
+</body>
+</html>
